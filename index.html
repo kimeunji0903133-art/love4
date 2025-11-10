@@ -1,0 +1,738 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Second Chance : Campus Edition</title>
+<link href="https://fonts.googleapis.com/css2?family=Nanum+Gothic:wght@400;700&family=Nunito:wght@300;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg1: #FFF7F2;
+    --card: rgba(255,255,255,0.85);
+    --accent: #f2a78b;
+    --muted: #7a6b6b;
+    --glass: rgba(255,255,255,0.6);
+    --shadow: 0 8px 24px rgba(20,20,30,0.08);
+    --maxw: 900px;
+  }
+  *{box-sizing:border-box}
+  body{
+    margin:0;
+    font-family:"Nanum Gothic", "Nunito", system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    background: linear-gradient(180deg,#FFF8F6 0%, #FFEDE6 50%, #FFF6F9 100%);
+    color:#2b2b2b;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    padding:24px;
+  }
+
+  .app {
+    width:100%;
+    max-width:var(--maxw);
+    margin:0 auto;
+    background: linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0.92));
+    border-radius:16px;
+    box-shadow: var(--shadow);
+    overflow:hidden;
+  }
+
+  header.app-header{
+    padding:20px 24px;
+    display:flex;
+    align-items:center;
+    gap:16px;
+    border-bottom:1px solid rgba(0,0,0,0.04);
+    background:linear-gradient(90deg, rgba(255,255,255,0.3), rgba(255,255,255,0.0));
+  }
+  .logo{
+    width:56px;
+    height:56px;
+    border-radius:12px;
+    background:linear-gradient(135deg,#ffd8c2,#ffc2a6);
+    display:flex;align-items:center;justify-content:center;
+    font-weight:700;color:#7a3b2d;font-size:18px;
+    box-shadow: 0 6px 18px rgba(122,59,45,0.08);
+  }
+  .title{
+    font-size:18px;font-weight:700;
+  }
+  .subtitle{font-size:13px;color:var(--muted);margin-top:4px}
+
+  main{
+    padding:24px;
+    min-height:520px;
+  }
+
+  /* Character selection */
+  .grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+    gap:18px;
+  }
+  .card {
+    background:var(--card);
+    border-radius:12px;
+    padding:14px;
+    display:flex;
+    gap:12px;
+    align-items:center;
+    box-shadow: 0 6px 16px rgba(30,30,30,0.03);
+    transition:transform .18s ease, box-shadow .18s ease;
+  }
+  .card:hover{transform:translateY(-6px); box-shadow:0 12px 30px rgba(30,30,30,0.06)}
+  .avatar{
+    width:84px;height:84px;border-radius:10px;
+    flex-shrink:0;display:flex;align-items:center;justify-content:center;
+    background:linear-gradient(135deg,#fff 0%, #fff0 100%);
+    border:1px solid rgba(0,0,0,0.03);
+    font-weight:700;color:#6b4;
+  }
+  .info{flex:1}
+  .name{font-weight:700;margin-bottom:6px}
+  .desc{font-size:13px;color:var(--muted);line-height:1.3}
+
+  .btn{
+    display:inline-flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;
+    background:linear-gradient(90deg,var(--accent), #ffbc9a);
+    color:white;font-weight:700;border:none;cursor:pointer;
+    box-shadow:0 8px 20px rgba(242,167,139,0.18);
+  }
+  .btn.secondary{
+    background:transparent;color:var(--muted);border:1px solid rgba(0,0,0,0.06);
+    box-shadow:none;
+  }
+
+  /* Story view */
+  .scene {
+    display:grid;
+    grid-template-columns: 1fr 360px;
+    gap:18px;
+    align-items:start;
+  }
+  @media (max-width:860px){
+    .scene{grid-template-columns:1fr}
+    .avatar-big{order:-1}
+  }
+  .left-panel{
+    min-height:320px;
+  }
+  .background-card{
+    background:linear-gradient(180deg, rgba(255,255,255,0.75), rgba(255,255,255,0.9));
+    border-radius:12px;padding:18px;box-shadow:var(--shadow);
+  }
+  .scene-bg{
+    height:220px;border-radius:10px;display:flex;align-items:flex-end;padding:14px;color:white;
+    background-size:cover;background-position:center;position:relative;overflow:hidden;
+  }
+  .scene-bg::after{
+    content:"";position:absolute;left:0;right:0;bottom:0;height:60%;background:linear-gradient(180deg, transparent, rgba(0,0,0,0.28));
+  }
+  .scene-caption{position:relative;z-index:2;font-weight:700}
+
+  .dialogue-box{
+    margin-top:12px;background:var(--glass);padding:12px;border-radius:10px;
+    color:#222;
+  }
+  .char-line{font-weight:700;margin-bottom:8px}
+  .narration{color:var(--muted);font-size:14px;line-height:1.5}
+
+  .choices{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+  .choice-btn{
+    padding:12px 14px;border-radius:10px;border:1px solid rgba(0,0,0,0.06);
+    background:white;font-weight:700;cursor:pointer;text-align:left;
+  }
+  .choice-btn.small{padding:8px 10px;font-size:14px}
+
+  /* Right panel: avatar + progress */
+  .right-panel{
+    align-self:start;
+  }
+  .avatar-big{
+    background:linear-gradient(135deg,#fff, rgba(255,255,255,0.6));
+    padding:18px;border-radius:12px;display:flex;flex-direction:column;gap:12px;align-items:center;
+  }
+  .avatar-portrait{
+    width:120px;height:120px;border-radius:12px;background:#fff;border:1px solid rgba(0,0,0,0.04);
+    display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:800;color:#6b4;
+  }
+  .stat{
+    width:100%;display:flex;gap:8px;align-items:center;justify-content:space-between;
+    font-size:14px;color:var(--muted)
+  }
+  .meter{height:10px;background:#fff;border-radius:20px;flex:1;margin-left:8px;overflow:hidden;border:1px solid rgba(0,0,0,0.04)}
+  .meter > i{display:block;height:100%;background:linear-gradient(90deg,#ffd9c9,#ffb4a0)}
+
+  /* ending */
+  .ending{
+    text-align:center;padding:36px;border-radius:12px;background:linear-gradient(180deg,#fff,#fffaf6);
+  }
+  .ending h2{margin:6px 0 8px}
+  .ending p{color:var(--muted);margin:12px 0 18px}
+  .footer{
+    padding:16px 24px;border-top:1px solid rgba(0,0,0,0.04);display:flex;justify-content:space-between;align-items:center;
+  }
+
+  /* small helpers */
+  .muted{color:var(--muted);font-size:13px}
+  .center{display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+  <div class="app" id="app">
+    <header class="app-header">
+      <div class="logo">SC</div>
+      <div>
+        <div class="title">Second Chance : Campus Edition</div>
+        <div class="subtitle">졸업을 앞둔 마지막 대화 — 네 선택이 운명을 바꾼다</div>
+      </div>
+    </header>
+
+    <main id="main">
+      <!-- START: Character selection -->
+      <div id="select-screen">
+        <section style="display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:18px">
+          <div>
+            <h1 style="margin:0">누구와 마지막으로 마주할래?</h1>
+            <div class="muted" style="margin-top:6px">한 명을 선택하면 그 인물의 전용 시나리오가 시작됩니다.</div>
+          </div>
+          <div>
+            <button class="btn" id="btn-intro">간단 소개 보기</button>
+          </div>
+        </section>
+
+        <div class="grid" id="char-grid">
+          <!-- 유진 -->
+          <div class="card" data-char="yujin">
+            <div class="avatar" style="background:linear-gradient(135deg,#eaf3ff,#dfeeff)">
+              🌤️
+            </div>
+            <div class="info">
+              <div class="name">유진 — 차분한 현실파</div>
+              <div class="desc">수능이 코앞이라 관계를 정리한 취지. 담담하지만 속은 따뜻해요.</div>
+            </div>
+            <div>
+              <button class="btn" onclick="selectChar('yujin')">선택</button>
+            </div>
+          </div>
+
+          <!-- 하린 -->
+          <div class="card" data-char="harin">
+            <div class="avatar" style="background:linear-gradient(135deg,#fff0f0,#ffdfe6)">
+              🌺
+            </div>
+            <div class="info">
+              <div class="name">하린 — 불꽃 같은 감성파</div>
+              <div class="desc">감정표현이 크고 솔직함. 싸움도 많았지만 정은 깊어요.</div>
+            </div>
+            <div>
+              <button class="btn" onclick="selectChar('harin')">선택</button>
+            </div>
+          </div>
+
+          <!-- 민재 -->
+          <div class="card" data-char="minjae">
+            <div class="avatar" style="background:linear-gradient(135deg,#fff9e6,#fff1c8)">
+              ⚽
+            </div>
+            <div class="info">
+              <div class="name">민재 — 장난+진심형</div>
+              <div class="desc">말은 가볍지만 행동으로 보여주는 타입. 표현이 서툴렀다.</div>
+            </div>
+            <div>
+              <button class="btn" onclick="selectChar('minjae')">선택</button>
+            </div>
+          </div>
+
+          <!-- 지후 -->
+          <div class="card" data-char="jihwoo">
+            <div class="avatar" style="background:linear-gradient(135deg,#eefaf6,#dff7f1)">
+              📘
+            </div>
+            <div class="info">
+              <div class="name">지후 — 냉정한 논리파</div>
+              <div class="desc">감정 표현이 서툴러 오해가 많았다. 선택을 중요시했던 인물.</div>
+            </div>
+            <div>
+              <button class="btn" onclick="selectChar('jihwoo')">선택</button>
+            </div>
+          </div>
+        </div>
+
+      </div>
+      <!-- END: Character selection -->
+
+      <!-- START: Story screen -->
+      <div id="story-screen" style="display:none">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px">
+          <div>
+            <div id="scene-title" style="font-weight:800;font-size:18px"></div>
+            <div id="scene-sub" class="muted" style="margin-top:6px"></div>
+          </div>
+          <div>
+            <button class="btn secondary" onclick="goBackToSelect()">뒤로가기</button>
+          </div>
+        </div>
+
+        <div class="scene">
+          <div class="left-panel">
+            <div class="background-card">
+              <div id="scene-bg" class="scene-bg" style="background-image:linear-gradient(90deg, rgba(0,0,0,0.12), rgba(0,0,0,0.0)), url('');">
+                <div class="scene-caption" id="scene-caption">교실</div>
+              </div>
+
+              <div class="dialogue-box">
+                <div class="char-line" id="char-line">[대사]</div>
+                <div class="narration" id="narration">(설명)</div>
+
+                <div class="choices" id="choices">
+                  <!-- choices injected -->
+                </div>
+              </div>
+            </div>
+
+            <div style="margin-top:12px; display:flex;gap:8px;">
+              <button class="btn secondary" id="btn-skip" onclick="fastForward()">씬 건너뛰기</button>
+              <div style="flex:1"></div>
+              <div class="muted" id="progress-text">0 / 4 장면 진행</div>
+            </div>
+          </div>
+
+          <aside class="right-panel">
+            <div class="avatar-big">
+              <div class="avatar-portrait" id="portrait">😊</div>
+              <div style="text-align:center">
+                <div id="portrait-name" style="font-weight:800"></div>
+                <div class="muted" id="portrait-sub" style="font-size:13px;margin-top:6px"></div>
+              </div>
+
+              <div style="width:100%;margin-top:12px">
+                <div class="stat"><div>감정 선택</div><div class="meter"><i id="meter-emotion" style="width:1%"></i></div></div>
+                <div style="height:8px"></div>
+                <div class="stat"><div>냉정 선택</div><div class="meter"><i id="meter-cold" style="width:1%"></i></div></div>
+              </div>
+            </div>
+
+            <div style="height:12px"></div>
+            <div class="background-card muted" style="padding:12px">
+              <div style="font-weight:700">현재 상황</div>
+              <div id="scene-note" style="margin-top:8px">첫 장면을 선택하세요.</div>
+            </div>
+
+          </aside>
+        </div>
+      </div>
+      <!-- END: Story screen -->
+
+      <!-- START: Ending screen -->
+      <div id="ending-screen" style="display:none">
+        <div class="ending" id="ending-card">
+          <div id="ending-emoji" style="font-size:48px">💬</div>
+          <h2 id="ending-title">엔딩</h2>
+          <p id="ending-desc">설명</p>
+          <div style="display:flex;gap:10px;justify-content:center;margin-top:14px">
+            <button class="btn" onclick="restart()">다시 하기</button>
+            <button class="btn secondary" onclick="goBackToSelect()">다른 캐릭터 선택</button>
+          </div>
+        </div>
+      </div>
+      <!-- END: Ending screen -->
+    </main>
+
+    <div class="footer">
+      <div class="muted">Second Chance • 학교 배경 버전 — 고등학생용</div>
+      <div class="muted">엔딩: 재회 / 결별 / 친구</div>
+    </div>
+  </div>
+
+<script>
+/*
+  Full game logic for 4 characters.
+  Each character has 4 scenes. Each scene provides 2 choices: 감정(heart) vs 냉정(cold).
+  We accumulate scores and then determine ending:
+    - 재회: emotion > cold by 2 or more
+    - 결별: cold > emotion by 2 or more
+    - 친구: otherwise
+*/
+
+const CHAR_DATA = {
+  yujin: {
+    display: "유진",
+    subtitle: "차분한 현실파",
+    portraitEmoji: "🌤️",
+    scenes: [
+      {
+        id: "classroom-meet",
+        place: "교실 (방과 후)",
+        bg: "", // could be image url
+        caption: "교실 창가에 앉아있다",
+        line: "오랜만이네. 잘 지냈어?",
+        narration: "수능 공부로 바빴다는 티가 역력하다.",
+        choices: [
+          { text: "네가 하는 일 응원할게. 우리 여기서 그만두자.", type: "cold" },
+          { text: "그래도 네가 힘들 땐 내가 있어줄게.", type: "emotion" }
+        ]
+      },
+      {
+        id: "hallway-accident",
+        place: "복도",
+        caption: "복도에서 우연히 마주친 순간",
+        line: "다른 친구들이랑도 어울려?",
+        narration: "말투는 담담하지만 눈빛이 어쩐지 애매하다.",
+        choices: [
+          { text: "지금 네가 중요해. 같이 걸을래?", type: "emotion" },
+          { text: "수능 끝나고 이야기하자.", type: "cold" }
+        ]
+      },
+      {
+        id: "roof-talk",
+        place: "옥상",
+        caption: "조용한 옥상, 바람이 분다",
+        line: "우리… 앞으로 어떻게 할까?",
+        narration: "유진은 현실적인 질문을 던진다.",
+        choices: [
+          { text: "미래를 함께 계획할 수 있다면...", type: "emotion" },
+          { text: "지금은 각자 길을 가는 게 낫지 않을까.", type: "cold" }
+        ]
+      },
+      {
+        id: "schoolgate-final",
+        place: "정문 앞",
+        caption: "졸업식 전, 마지막 인사",
+        line: "네 선택을 존중할게.",
+        narration: "맺음말을 기다리는 분위기다.",
+        choices: [
+          { text: "같이 가자. 다시 시작하자.", type: "emotion" },
+          { text: "응, 미안했어. 잘 살아.", type: "cold" }
+        ]
+      }
+    ]
+  },
+
+  harin: {
+    display: "하린",
+    subtitle: "불꽃 같은 감성파",
+    portraitEmoji: "🌺",
+    scenes: [
+      {
+        id: "classroom-meet",
+        place: "교실 (창가 자리)",
+        caption: "하린이 다소 격한 표정으로 서있다",
+        line: "도대체 왜 연락 안 했어?!",
+        narration: "감정이 먼저 터져 나오는 타입.",
+        choices: [
+          { text: "미안해. 널 못 잊겠어.", type: "emotion" },
+          { text: "너도 너무 예민했잖아.", type: "cold" }
+        ]
+      },
+      {
+        id: "locker-argue",
+        place: "사물함 앞",
+        caption: "지난 일들을 다시 꺼내는 장면",
+        line: "그때 왜 그랬는지 말해봐!",
+        narration: "감정이 격해지는 순간.",
+        choices: [
+          { text: "그때 내가 잘못했어. 이해해줘.", type: "emotion" },
+          { text: "그때는 그게 최선이었어.", type: "cold" }
+        ]
+      },
+      {
+        id: "sportsfield-memory",
+        place: "운동장",
+        caption: "함께 한 추억을 떠올린다",
+        line: "힘들 때 넌 항상 날 웃게 했었지.",
+        narration: "하린의 눈이 촉촉해진다.",
+        choices: [
+          { text: "너랑 있으면 내가 다르게 변해.", type: "emotion" },
+          { text: "추억은 추억으로 남기자.", type: "cold" }
+        ]
+      },
+      {
+        id: "cafe-final",
+        place: "카페",
+        caption: "졸업 전 마지막 진심 토크",
+        line: "널 붙잡아도 될까?",
+        narration: "하린은 솔직한 대답을 기다린다.",
+        choices: [
+          { text: "네가 있어서 좋았어. 재시작하자.", type: "emotion" },
+          { text: "서로 너무 달랐어. 안 될 것 같아.", type: "cold" }
+        ]
+      }
+    ]
+  },
+
+  minjae: {
+    display: "민재",
+    subtitle: "장난+진심형",
+    portraitEmoji: "⚽",
+    scenes: [
+      {
+        id: "classroom-meet",
+        place: "교실 (책상 사이)",
+        caption: "장난섞인 미소를 띄운 민재",
+        line: "아직도 내 농담에 웃어줄 거야?",
+        narration: "표현은 가볍지만 눈은 진심이다.",
+        choices: [
+          { text: "네 진심을 보고 싶어.", type: "emotion" },
+          { text: "그냥 웃어넘기자.", type: "cold" }
+        ]
+      },
+      {
+        id: "gym-throwback",
+        place: "체육관",
+        caption: "둘이 웃던 기억이 떠오른다",
+        line: "너랑 같이 뛰던 순간들이 생각나.",
+        narration: "민재의 말에 묘한 따뜻함이 흐른다.",
+        choices: [
+          { text: "다시 그런 날들을 만들고 싶어.", type: "emotion" },
+          { text: "다시는 그런 일 없을거야.", type: "cold" }
+        ]
+      },
+      {
+        id: "schoolfest",
+        place: "축제 무대 근처",
+        caption: "축제가 한창인 가운데 둘만의 시간",
+        line: "너에게 보여주고 싶은 게 있어.",
+        narration: "민재의 진심을 향한 작은 용기.",
+        choices: [
+          { text: "보여줘, 난 보고 싶어.", type: "emotion" },
+          { text: "그냥 집에 가자.", type: "cold" }
+        ]
+      },
+      {
+        id: "trainhome-final",
+        place: "정문 앞 (귀가길)",
+        caption: "집으로 가는 길목에서",
+        line: "이젠 말이 아닌 행동으로 증명할게.",
+        narration: "마지막 기회처럼 들린다.",
+        choices: [
+          { text: "다시 믿어볼게.", type: "emotion" },
+          { text: "이미 늦었어.", type: "cold" }
+        ]
+      }
+    ]
+  },
+
+  jihwoo: {
+    display: "지후",
+    subtitle: "냉정한 논리파",
+    portraitEmoji: "📘",
+    scenes: [
+      {
+        id: "classroom-meet",
+        place: "교실 (책상 끝)",
+        caption: "차분하고 계산적인 말투",
+        line: "감정적 접근은 불필요해.",
+        narration: "지후는 상황을 논리적으로 풀고자 한다.",
+        choices: [
+          { text: "감정도 중요하다고 생각해.", type: "emotion" },
+          { text: "그럼 어떻게 할지 현실적으로 얘기하자.", type: "cold" }
+        ]
+      },
+      {
+        id: "library-argument",
+        place: "도서관",
+        caption: "조용하지만 팽팽한 기류",
+        line: "우리에겐 다른 우선순위가 있었지.",
+        narration: "지후는 감정보다 선택을 존중한다.",
+        choices: [
+          { text: "너의 선택을 이해하려 노력할게.", type: "emotion" },
+          { text: "그건 감정적 변명일 뿐.", type: "cold" }
+        ]
+      },
+      {
+        id: "lab-discussion",
+        place: "과학실",
+        caption: "서로 다른 기준을 마주한다",
+        line: "결국 중요한 건 결과야.",
+        narration: "지후의 이야기엔 차분한 설득력이 있다.",
+        choices: [
+          { text: "결과보다 우리가 더 소중해.", type: "emotion" },
+          { text: "결과를 보여줘. 그럼 판단하겠다.", type: "cold" }
+        ]
+      },
+      {
+        id: "schoolyard-final",
+        place: "운동장",
+        caption: "결정의 순간",
+        line: "선택은 네가 해.",
+        narration: "지후의 목소리는 흔들리지 않는다.",
+        choices: [
+          { text: "복잡해도 너와 함께하겠다.", type: "emotion" },
+          { text: "서로의 길이 달라. 안녕.", type: "cold" }
+        ]
+      }
+    ]
+  }
+};
+
+let state = {
+  char: null,
+  sceneIndex: 0,
+  emotion: 0,
+  cold: 0,
+  totalScenes: 4
+};
+
+function selectChar(id){
+  state.char = id;
+  state.sceneIndex = 0;
+  state.emotion = 0;
+  state.cold = 0;
+  // show story screen
+  document.getElementById('select-screen').style.display = 'none';
+  document.getElementById('ending-screen').style.display = 'none';
+  document.getElementById('story-screen').style.display = 'block';
+  renderScene();
+}
+
+function goBackToSelect(){
+  if(confirm("선택 화면으로 돌아가시겠어요? 현재 진행중인 기록은 사라집니다.")){
+    document.getElementById('story-screen').style.display = 'none';
+    document.getElementById('ending-screen').style.display = 'none';
+    document.getElementById('select-screen').style.display = 'block';
+    state.char = null;
+  }
+}
+
+function renderScene(){
+  const c = CHAR_DATA[state.char];
+  const s = c.scenes[state.sceneIndex];
+  document.getElementById('scene-title').innerText = `${c.display} — ${s.place}`;
+  document.getElementById('scene-sub').innerText = c.subtitle;
+  document.getElementById('scene-caption').innerText = s.caption;
+  document.getElementById('char-line').innerText = s.line;
+  document.getElementById('narration').innerText = s.narration;
+  document.getElementById('portrait').innerText = c.portraitEmoji;
+  document.getElementById('portrait-name').innerText = c.display;
+  document.getElementById('portrait-sub').innerText = c.subtitle;
+  document.getElementById('scene-note').innerText = `장면 ${state.sceneIndex + 1} — ${s.place}`;
+
+  // choices
+  const choicesDiv = document.getElementById('choices');
+  choicesDiv.innerHTML = '';
+  s.choices.forEach((ch, idx) => {
+    const btn = document.createElement('button');
+    btn.className = 'choice-btn';
+    btn.innerHTML = ch.text;
+    btn.onclick = () => choose(ch.type);
+    choicesDiv.appendChild(btn);
+  });
+
+  // progress
+  document.getElementById('progress-text').innerText = `${state.sceneIndex+1} / ${state.totalScenes} 장면 진행`;
+  updateMeters();
+  // set simple background color per scene for mood
+  const bg = getSceneBackground(state.char, state.sceneIndex);
+  document.getElementById('scene-bg').style.backgroundImage = bg;
+}
+
+function getSceneBackground(char, idx){
+  // simple inlined gradients + placeholder images (no external assets)
+  const themes = [
+    "linear-gradient(90deg, rgba(0,0,0,0.18), rgba(0,0,0,0.0)), radial-gradient(circle at 20% 30%, rgba(255,230,210,0.9), rgba(255,200,180,0.6))",
+    "linear-gradient(90deg, rgba(0,0,0,0.12), rgba(0,0,0,0.0)), radial-gradient(circle at 60% 20%, rgba(220,240,255,0.9), rgba(200,230,255,0.6))",
+    "linear-gradient(90deg, rgba(0,0,0,0.12), rgba(0,0,0,0.0)), radial-gradient(circle at 50% 60%, rgba(250,240,230,0.9), rgba(240,220,200,0.6))",
+    "linear-gradient(90deg, rgba(0,0,0,0.12), rgba(0,0,0,0.0)), radial-gradient(circle at 30% 40%, rgba(235,250,235,0.9), rgba(210,240,220,0.6))"
+  ];
+  return themes[idx % themes.length];
+}
+
+function choose(type){
+  if(type === 'emotion') state.emotion += 1;
+  else if(type === 'cold') state.cold += 1;
+
+  // next scene or ending
+  if(state.sceneIndex < state.totalScenes - 1){
+    state.sceneIndex += 1;
+    renderScene();
+  } else {
+    computeEnding();
+  }
+}
+
+function updateMeters(){
+  const total = state.emotion + state.cold;
+  const ePct = Math.round((state.emotion / Math.max(1, state.totalScenes)) * 100);
+  const cPct = Math.round((state.cold / Math.max(1, state.totalScenes)) * 100);
+  document.getElementById('meter-emotion').style.width = ePct + '%';
+  document.getElementById('meter-cold').style.width = cPct + '%';
+}
+
+function computeEnding(){
+  // Rules:
+  // if emotion >= cold + 2 => 재회
+  // if cold >= emotion + 2 => 결별
+  // otherwise => 친구
+  const e = state.emotion;
+  const c = state.cold;
+  let ending = { type: 'friend', title:'친구로 남기', emoji:'😶', desc: ''};
+  if(e >= c + 2){
+    ending = { type: 'reunion', title:'💞 재회', emoji:'💞', desc: ''};
+  } else if(c >= e + 2){
+    ending = { type: 'breakup', title:'💔 완전 결별', emoji:'💔', desc: ''};
+  } else {
+    ending = { type: 'friend', title:'😶 친구로 남기', emoji:'😶', desc: ''};
+  }
+
+  // custom endings per character for flavor
+  const cdata = CHAR_DATA[state.char];
+  if(ending.type === 'reunion'){
+    ending.desc = `${cdata.display}와(과) 당신은 서로의 진심을 확인하고, 다시 함께하기로 합니다. 졸업 후에도 서로를 응원하며 천천히 관계를 쌓아가기로 했어요.`;
+  } else if(ending.type === 'breakup'){
+    ending.desc = `${cdata.display}와(과) 당신은 서로의 길을 인정하며 완전히 결별합니다. 아픈 시간이었지만 각자의 미래를 위해 내린 선택입니다.`;
+  } else {
+    ending.desc = `${cdata.display}와(과) 당신은 '친구'로 남기로 합니다. 감정은 어느 정도 정리되었고, 서로에 대한 존중을 바탕으로 새로운 관계를 시작합니다.`;
+  }
+
+  showEnding(ending);
+}
+
+function showEnding(ending){
+  document.getElementById('story-screen').style.display = 'none';
+  document.getElementById('ending-screen').style.display = 'block';
+  document.getElementById('ending-emoji').innerText = ending.emoji;
+  document.getElementById('ending-title').innerText = ending.title;
+  document.getElementById('ending-desc').innerText = ending.desc;
+}
+
+// utilities
+function restart(){
+  if(confirm("처음부터 다시 시작할까요?")){
+    state.sceneIndex = 0;
+    state.emotion = 0;
+    state.cold = 0;
+    document.getElementById('ending-screen').style.display = 'none';
+    document.getElementById('story-screen').style.display = 'block';
+    renderScene();
+  }
+}
+
+// optional: skip to next scene quickly
+function fastForward(){
+  // choose a neutral default (favor cold slightly)
+  if(state.sceneIndex < state.totalScenes - 1){
+    // random choose between emotion/cold but slightly biased to keep variety
+    const r = Math.random();
+    choose(r > 0.45 ? 'emotion' : 'cold');
+  } else {
+    computeEnding();
+  }
+}
+
+/* small: '간단 소개' 버튼 shows brief modal (simple alert for demo) */
+document.getElementById('btn-intro').onclick = function(){
+  alert(
+`게임 설명:
+- 4명의 전 연인 중 한 명을 선택.
+- 각 인물마다 4개의 장면에서 두 개의 선택지를 고른다.
+- 누적된 선택으로 엔딩이 결정됩니다.
+엔딩: 재회 / 결별 / 친구`
+);
+};
+
+</script>
+</body>
+</html>
